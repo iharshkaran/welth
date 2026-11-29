@@ -1,4 +1,5 @@
 import { AccountModal } from "@/components/AccountModal";
+import { useBiometricLock } from "@/components/BiometricLockContext";
 import { CurrencyPicker } from "@/components/CurrencyPicker";
 import { useSetDefaultAccount } from "@/hooks/mutations/useAccountMutations";
 import { useAccountsQuery } from "@/hooks/queries/useAccountsQuery";
@@ -15,6 +16,7 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   ScrollView,
   Switch,
   Text,
@@ -86,7 +88,11 @@ export default function ProfileScreen() {
   const supabase = useSupabase();
   const currency = useUserStore((state) => state.currency);
   const setCurrency = useUserStore((state) => state.setCurrency);
-  const [biometricLock, setBiometricLock] = useState(false);
+  const {
+    enabled: biometricLock,
+    available: biometricsAvailable,
+    setEnabled: setBiometricLock,
+  } = useBiometricLock();
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingAccount, setEditingAccount] = useState<Account | null>(null);
@@ -281,8 +287,32 @@ export default function ProfileScreen() {
             <View className="w-8 h-8 rounded-full bg-[#F5F4F0] items-center justify-center mr-3">
               <Feather name="lock" size={15} color="#5C5F68" />
             </View>
-            <Text className="flex-1 text-sm text-brand-bg">Biometric lock</Text>
-            <Switch value={biometricLock} onValueChange={setBiometricLock} />
+            <View className="flex-1">
+              <Text className="text-sm text-brand-bg">Biometric lock</Text>
+              {Platform.OS === "web" && (
+                <Text className="text-[10px] text-brand-text-muted mt-0.5">
+                  Available in the Android/iOS app
+                </Text>
+              )}
+              {Platform.OS !== "web" && biometricsAvailable === false && (
+                <Text className="text-[10px] text-brand-text-muted mt-0.5">
+                  Set up biometrics on this device first
+                </Text>
+              )}
+            </View>
+            <Switch
+              value={biometricLock}
+              disabled={Platform.OS === "web" || biometricsAvailable === false}
+              onValueChange={async (value) => {
+                const updated = await setBiometricLock(value);
+                if (!updated && value) {
+                  Alert.alert(
+                    "Biometrics unavailable",
+                    "Set up Face ID or fingerprint on this device, then try again."
+                  );
+                }
+              }}
+            />
           </View>
         </View>
 

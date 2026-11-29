@@ -1,3 +1,4 @@
+import { BiometricLockProvider } from "@/components/BiometricLockProvider";
 import { useUserSync } from "@/hooks/useUserSync";
 import { useUserStore } from "@/store/userStore";
 import { useAuth } from "@clerk/expo";
@@ -27,5 +28,9 @@ export default function RootGroupLayout() {
   );
   if (needsOnboarding && pathname !== "/onboarding") return <Redirect href="/(root)/onboarding" />;
 
-  return <Slot />;
+  return (
+    <BiometricLockProvider>
+      <Slot />
+    </BiometricLockProvider>
+  );
 }

@@ -53,6 +53,12 @@
           }
         }
       ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Welth to use Face ID to unlock your finance app."
+        }
+      ],
       "expo-secure-store",
       [
         "expo-image-picker",
