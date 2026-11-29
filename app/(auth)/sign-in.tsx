@@ -92,10 +92,14 @@ export default function SignIn() {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1 bg-brand-body"
       >
-        <View className="flex-1 justify-center px-6 -mt-16">
+        <View
+          className="flex-1 justify-center px-6 -mt-16"
+          style={{ width: "100%", maxWidth: 480, alignSelf: "center" }}
+        >
           <Image
             source={require("../../assets/images/welth.png")}
             className="w-36 h-16 mb-8"
+            style={{ width: 144, height: 64 }}
             resizeMode="contain"
           />
           <Text className="text-3xl font-bold text-[#1A1D26] mb-2 leading-tight">
@@ -160,10 +164,14 @@ export default function SignIn() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       className="flex-1 bg-brand-body"
     >
-      <View className="flex-1 justify-center px-6 -mt-16">
+      <View
+        className="flex-1 justify-center px-6 -mt-16"
+        style={{ width: "100%", maxWidth: 480, alignSelf: "center" }}
+      >
         <Image
           source={require("../../assets/images/welth.png")}
           className="w-36 h-16 mb-8"
+          style={{ width: 144, height: 64 }}
           resizeMode="contain"
         />
         <Text className="text-3xl font-bold text-[#1A1D26] mb-2 leading-tight">
