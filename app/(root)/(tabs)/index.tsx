@@ -7,10 +7,12 @@ import { useAccountsQuery } from "@/hooks/queries/useAccountsQuery";
 import { useBudgetQuery } from "@/hooks/queries/useBudgetQuery";
 import { useCategoryBudgetsQuery } from "@/hooks/queries/useCategoryBudgetsQuery";
 import { useSavingsGoalsQuery } from "@/hooks/queries/useSavingsGoalsQuery";
+import { useSubscriptionsQuery } from "@/hooks/queries/useSubscriptionsQuery";
 import { useTransactionsQuery } from "@/hooks/queries/useTransactionsQuery";
 import type { CategoryBudget } from "@/lib/services/categoryBudgets";
 import type { SavingsGoal } from "@/lib/services/savingsGoals";
 import { Transaction } from "@/lib/services/transactions";
+import { getMonthlyEquivalent } from "@/lib/services/subscriptions";
 import { formatPrice } from "@/lib/utils";
 import { useUserStore } from "@/store/userStore";
 import { useUser } from "@clerk/expo";
@@ -92,9 +94,14 @@ export default function HomeScreen() {
     isRefetching: savingsGoalsRefetching,
     refetch: refetchSavingsGoals,
   } = useSavingsGoalsQuery();
+  const {
+    data: subscriptions = [],
+    isRefetching: subscriptionsRefetching,
+    refetch: refetchSubscriptions,
+  } = useSubscriptionsQuery();
 
   const loading = accountsLoading || transactionsLoading;
-  const refreshing = accountsRefetching || transactionsRefetching || savingsGoalsRefetching;
+  const refreshing = accountsRefetching || transactionsRefetching || savingsGoalsRefetching || subscriptionsRefetching;
 
   const onRefresh = () => {
     refetchAccounts();
@@ -102,6 +109,7 @@ export default function HomeScreen() {
     refetchBudget();
     refetchCategoryBudgets();
     refetchSavingsGoals();
+    refetchSubscriptions();
   };
 
   const totalBalance = useMemo(
@@ -150,6 +158,18 @@ export default function HomeScreen() {
         color: getCategoryConfig(category as Transaction["category"]).color,
       }));
   }, [monthTransactions]);
+
+  const activeSubscriptions = useMemo(
+    () => subscriptions.filter((item) => item.status === "active" || item.status === "trial"),
+    [subscriptions]
+  );
+  const monthlySubscriptionSpend = useMemo(
+    () => activeSubscriptions.reduce((sum, item) => sum + getMonthlyEquivalent(Number(item.amount), item.billing_cycle), 0),
+    [activeSubscriptions]
+  );
+  const nextSubscription = activeSubscriptions
+    .filter((item) => item.next_billing_date >= format(new Date(), "yyyy-MM-dd"))
+    .sort((a, b) => a.next_billing_date.localeCompare(b.next_billing_date))[0];
 
   return (
     <SafeAreaView className="flex-1 bg-brand-bg" edges={["top"]}>
@@ -257,6 +277,35 @@ export default function HomeScreen() {
               Ask AI anything about your money
             </Text>
             <Feather name="arrow-right" size={16} color="#4A9EFF" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => router.push("/(root)/subscriptions")}
+            activeOpacity={0.85}
+            className="bg-white rounded-[18px] border border-[#E8E6DF] p-4 mb-[18px]"
+          >
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center gap-2">
+                <View className="w-8 h-8 rounded-full bg-[#EEF5FF] items-center justify-center">
+                  <Feather name="repeat" size={15} color="#4A9EFF" />
+                </View>
+                <View>
+                  <Text className="text-[#1A1D26] text-sm font-medium">Subscriptions</Text>
+                  <Text className="text-brand-text-muted text-[11px] mt-0.5">
+                    {nextSubscription
+                      ? `Next: ${nextSubscription.name} · ${format(new Date(`${nextSubscription.next_billing_date}T00:00:00`), "d MMM")}`
+                      : "Track upcoming recurring costs"}
+                  </Text>
+                </View>
+              </View>
+              <View className="items-end flex-row gap-2">
+                <View className="items-end">
+                  <Text className="text-brand-bg text-sm font-semibold">{formatPrice(monthlySubscriptionSpend, currency)}</Text>
+                  <Text className="text-brand-text-muted text-[10px]">per month</Text>
+                </View>
+                <Feather name="chevron-right" size={15} color="#9A9DA5" />
+              </View>
+            </View>
           </TouchableOpacity>
 
           <TouchableOpacity

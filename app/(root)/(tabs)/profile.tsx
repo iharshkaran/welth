@@ -16,10 +16,12 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Modal,
   Platform,
   ScrollView,
   Switch,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -92,12 +94,17 @@ export default function ProfileScreen() {
     enabled: biometricLock,
     available: biometricsAvailable,
     setEnabled: setBiometricLock,
+    pinEnabled,
+    setPin,
   } = useBiometricLock();
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingAccount, setEditingAccount] = useState<Account | null>(null);
   const [currencyPickerOpen, setCurrencyPickerOpen] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [pinModalOpen, setPinModalOpen] = useState(false);
+  const [pinValue, setPinValue] = useState("");
+  const [pinConfirmation, setPinConfirmation] = useState("");
 
   const {
     data: accounts = [],
@@ -314,6 +321,20 @@ export default function ProfileScreen() {
               }}
             />
           </View>
+          <Row
+            icon="hash"
+            label="App PIN"
+            value={pinEnabled ? "On" : "Off"}
+            onPress={() => {
+              if (Platform.OS === "web") {
+                Alert.alert("App PIN unavailable", "Set up a PIN in the Android or iOS app.");
+                return;
+              }
+              setPinValue("");
+              setPinConfirmation("");
+              setPinModalOpen(true);
+            }}
+          />
         </View>
 
         {/* Account actions */}
@@ -346,6 +367,35 @@ export default function ProfileScreen() {
         onSelect={handleCurrencySelect}
         onClose={() => setCurrencyPickerOpen(false)}
       />
+
+      <Modal visible={pinModalOpen} transparent animationType="slide" onRequestClose={() => setPinModalOpen(false)}>
+        <View className="flex-1 justify-end bg-black/40">
+          <View className="bg-brand-body rounded-t-[26px] p-5 pb-9">
+            <View className="flex-row items-center justify-between mb-2">
+              <Text className="text-brand-bg text-lg font-semibold">{pinEnabled ? "Change app PIN" : "Set up app PIN"}</Text>
+              <TouchableOpacity onPress={() => setPinModalOpen(false)} className="w-8 h-8 rounded-full bg-white items-center justify-center"><Feather name="x" size={17} color="#5C5F68" /></TouchableOpacity>
+            </View>
+            <Text className="text-brand-text-secondary text-xs mb-4">PIN will unlock Welth on this device. Choose 4–6 digits.</Text>
+            <TextInput value={pinValue} onChangeText={(v) => setPinValue(v.replace(/\D/g, "").slice(0, 6))} keyboardType="number-pad" secureTextEntry maxLength={6} autoComplete="one-time-code" importantForAutofill="noExcludeDescendants" textContentType="none" placeholder="New PIN (4–6 digits)" placeholderTextColor="#8A8D96" className="bg-white border border-[#E8E6DF] rounded-xl px-4 py-3.5 text-brand-bg text-center tracking-[8px] mb-3" />
+            <TextInput value={pinConfirmation} onChangeText={(v) => setPinConfirmation(v.replace(/\D/g, "").slice(0, 6))} keyboardType="number-pad" secureTextEntry maxLength={6} autoComplete="one-time-code" importantForAutofill="noExcludeDescendants" textContentType="none" placeholder="Confirm PIN" placeholderTextColor="#8A8D96" className="bg-white border border-[#E8E6DF] rounded-xl px-4 py-3.5 text-brand-bg text-center tracking-[8px] mb-4" />
+            <TouchableOpacity onPress={async () => {
+              if (pinValue.length < 4) return Alert.alert("PIN too short", "Choose at least 4 digits.");
+              if (pinValue !== pinConfirmation) return Alert.alert("PINs don't match", "Enter the same PIN in both fields.");
+              const saved = await setPin(pinValue);
+              if (!saved) return Alert.alert("Couldn't save PIN", "Please try again on this device.");
+              setPinModalOpen(false);
+              Alert.alert("PIN enabled", "You can now unlock Welth with your app PIN.");
+            }} className="bg-brand-blue rounded-xl py-3.5 items-center">
+              <Text className="text-white text-sm font-semibold">Save PIN</Text>
+            </TouchableOpacity>
+            {pinEnabled && <TouchableOpacity onPress={async () => {
+              const removed = await setPin(null);
+              if (!removed) return Alert.alert("Couldn't remove PIN", "Please try again.");
+              setPinModalOpen(false);
+            }} className="py-3 items-center mt-2"><Text className="text-brand-coral text-sm font-semibold">Remove PIN</Text></TouchableOpacity>}
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

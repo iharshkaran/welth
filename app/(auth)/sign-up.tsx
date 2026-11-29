@@ -3,6 +3,7 @@ import { useAuth, useSignUp } from "@clerk/expo";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useRouter } from "expo-router";
 import React, { useState } from "react";
+import { Feather } from "@expo/vector-icons";
 import { Controller, useForm } from "react-hook-form";
 import {
   ActivityIndicator,
@@ -23,6 +24,7 @@ export default function SignUpScreen() {
   const isLoading = fetchStatus === "fetching";
 
   const [email, setEmail] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     control,
@@ -256,14 +258,20 @@ export default function SignUpScreen() {
           name="password"
           render={({ field: { value, onChange } }) => {
             return (
-              <TextInput
-                className="border border-[#E8E6DF] bg-white rounded-xl px-4 py-3 mb-2 text-[#1A1D26]"
-                placeholder="Password"
-                placeholderTextColor="#8A8D96"
-                value={value}
-                onChangeText={onChange}
-                secureTextEntry
-              />
+              <View className="flex-row items-center border border-[#E8E6DF] bg-white rounded-xl mb-2 pr-3">
+                <TextInput
+                  className="flex-1 px-4 py-3 text-[#1A1D26]"
+                  placeholder="Password"
+                  placeholderTextColor="#8A8D96"
+                  value={value}
+                  onChangeText={onChange}
+                  secureTextEntry={!showPassword}
+                  autoComplete="new-password"
+                />
+                <TouchableOpacity onPress={() => setShowPassword((show) => !show)} accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} hitSlop={10}>
+                  <Feather name={showPassword ? "eye-off" : "eye"} size={19} color="#8A8D96" />
+                </TouchableOpacity>
+              </View>
             );
           }}
         />

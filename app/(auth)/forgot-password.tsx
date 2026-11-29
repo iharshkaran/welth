@@ -1,6 +1,7 @@
 import { useSignIn } from "@clerk/expo";
 import { Link, useRouter } from "expo-router";
 import React, { useState } from "react";
+import { Feather } from "@expo/vector-icons";
 import {
   ActivityIndicator,
   Image,
@@ -22,6 +23,8 @@ export default function ForgotPassword() {
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [localError, setLocalError] = useState("");
   const isLoading = fetchStatus === "fetching";
@@ -164,24 +167,34 @@ export default function ForgotPassword() {
 
         {step === "password" && (
           <>
-            <TextInput
-              className="border border-[#E8E6DF] bg-white rounded-xl px-4 py-3 mb-3 text-[#1A1D26]"
-              placeholder="New password"
-              placeholderTextColor="#8A8D96"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoComplete="new-password"
-            />
-            <TextInput
-              className="border border-[#E8E6DF] bg-white rounded-xl px-4 py-3 mb-4 text-[#1A1D26]"
-              placeholder="Confirm new password"
-              placeholderTextColor="#8A8D96"
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              secureTextEntry
-              autoComplete="new-password"
-            />
+            <View className="flex-row items-center border border-[#E8E6DF] bg-white rounded-xl mb-3 pr-3">
+              <TextInput
+                className="flex-1 px-4 py-3 text-[#1A1D26]"
+                placeholder="New password"
+                placeholderTextColor="#8A8D96"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+                autoComplete="new-password"
+              />
+              <TouchableOpacity onPress={() => setShowPassword((show) => !show)} accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} hitSlop={10}>
+                <Feather name={showPassword ? "eye-off" : "eye"} size={19} color="#8A8D96" />
+              </TouchableOpacity>
+            </View>
+            <View className="flex-row items-center border border-[#E8E6DF] bg-white rounded-xl mb-4 pr-3">
+              <TextInput
+                className="flex-1 px-4 py-3 text-[#1A1D26]"
+                placeholder="Confirm new password"
+                placeholderTextColor="#8A8D96"
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                secureTextEntry={!showConfirmPassword}
+                autoComplete="new-password"
+              />
+              <TouchableOpacity onPress={() => setShowConfirmPassword((show) => !show)} accessibilityRole="button" accessibilityLabel={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} hitSlop={10}>
+                <Feather name={showConfirmPassword ? "eye-off" : "eye"} size={19} color="#8A8D96" />
+              </TouchableOpacity>
+            </View>
             {errors.fields.password && (
               <Text className="text-brand-coral mb-3 text-sm">{errors.fields.password.message}</Text>
             )}

@@ -5,7 +5,7 @@ import { ReactNode } from "react";
 export function BiometricLockProvider({ children }: { children: ReactNode }) {
   return (
     <BiometricLockContext.Provider
-      value={{ enabled: false, available: false, setEnabled: async () => false }}
+      value={{ enabled: false, available: false, setEnabled: async () => false, pinEnabled: false, setPin: async () => false, unlockWithPin: async () => false }}
     >
       {children}
     </BiometricLockContext.Provider>
